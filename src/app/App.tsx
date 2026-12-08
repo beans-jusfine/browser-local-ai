@@ -127,6 +127,7 @@ export default function App() {
       setEngineStatus("loading");
       setProgressText("Preparing local model");
     } else if (engineStatus === "idle" || engineStatus === "error") {
+      workerRef.current.postMessage({ type: "load" });
       setEngineStatus("loading");
     }
   }
