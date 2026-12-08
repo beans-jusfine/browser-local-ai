@@ -10,6 +10,12 @@ A lightweight, browser-native local AI assistant. The product name is intentiona
 - Keep conversations and preferences in browser storage.
 - Make model support and hardware limitations visible rather than pretending every device is compatible.
 
+## Current model
+
+The app uses **SmolLM2 360M Instruct**, quantized to 4-bit (`SmolLM2-360M-Instruct-q4f32_1-MLC`) through WebLLM. MLC lists an estimated GPU memory requirement of about 580 MB. This is substantially smaller than the previous Qwen3 0.6B model, but it is a very small language model and will be less capable than larger models. Actual performance depends on the Chromebook's GPU, browser, and available memory.
+
+The app configures a 2K context window and caps response length to reduce resource use.
+
 ## Development
 
 Requirements: Node.js 20+ and npm.
@@ -20,10 +26,6 @@ npm run dev
 ```
 
 Open the local URL printed by Vite.
-
-## Current status
-
-The first milestone is a lightweight chat shell with browser capability diagnostics and local conversation persistence. Model inference is deliberately isolated behind an engine adapter and will be enabled only after validating a compatible small model on target hardware.
 
 ## Privacy
 
