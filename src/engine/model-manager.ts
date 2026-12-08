@@ -1,9 +1,9 @@
 export const MODEL = {
-  id: "Qwen3-0.6B-q4f16_1-MLC",
-  name: "Qwen3 0.6B",
+  id: "SmolLM2-360M-Instruct-q4f32_1-MLC",
+  name: "SmolLM2 360M",
   quantization: "4-bit",
-  estimatedMemory: "about 1.4 GB GPU memory",
-  context: "4K model context; app generation is capped to keep memory use modest",
+  estimatedMemory: "about 580 MB GPU memory",
+  context: "4K model context; app uses a 2K context window for lower memory use",
 } as const;
 
 export type EngineEvent =
