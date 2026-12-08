@@ -9,8 +9,8 @@ export const MODEL = {
 export type EngineEvent =
   | { type: "progress"; progress: number; text: string }
   | { type: "ready" }
-  | { type: "token"; id: string; content: string }
-  | { type: "complete"; id: string }
+  | { type: "token"; id: string; conversationId: string; content: string }
+  | { type: "complete"; id: string; conversationId: string }
   | { type: "error"; id?: string; message: string };
 
 export function createAIWorker(): Worker {
