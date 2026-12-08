@@ -165,7 +165,11 @@ export default function App() {
       type: "chat",
       id: assistantMessage.id,
       conversationId: active.id,
-      messages: updated.messages.filter((message) => message.content).map(({ role, content: text }) => ({ role, content: text })),
+      // Keep the prompt small so the 2K context window stays usable on 4 GB devices.
+      messages: updated.messages
+        .filter((message) => message.content)
+        .slice(-6)
+        .map(({ role, content: text }) => ({ role, content: text.slice(-2500) })),
     });
   }
 
