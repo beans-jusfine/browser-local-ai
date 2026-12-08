@@ -17,11 +17,16 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     }
     if (!loading) {
       loading = (async () => {
-        engine = await CreateMLCEngine(MODEL_ID, {
-          initProgressCallback: (progress) => {
-            self.postMessage({ type: "progress", progress: progress.progress, text: progress.text });
+        engine = await CreateMLCEngine(
+          MODEL_ID,
+          {
+            initProgressCallback: (progress) => {
+              self.postMessage({ type: "progress", progress: progress.progress, text: progress.text });
+            },
           },
-        });
+          // Smaller KV cache allocation for low-memory Chromebooks.
+          { context_window_size: 2048 },
+        );
       })();
     }
     try {
@@ -42,8 +47,10 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     try {
       const result = await engine.chat.completions.create({
         messages: request.messages,
-        temperature: 0.7,
-        max_tokens: 384,
+        temperature: 0.6,
+        top_p: 0.85,
+        max_tokens: 160,
+        enable_thinking: false,
         stream: true,
       });
       for await (const chunk of result) {
