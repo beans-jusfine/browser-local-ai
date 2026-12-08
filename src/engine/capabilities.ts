@@ -16,8 +16,15 @@ export async function detectCapabilities(): Promise<BrowserCapabilities> {
   } catch {
     // Storage estimates are optional and may be unavailable in private contexts.
   }
+  let webgpu = false;
+  try {
+    const gpu = nav.gpu as { requestAdapter?: () => Promise<unknown | null> } | undefined;
+    webgpu = Boolean(await gpu?.requestAdapter?.());
+  } catch {
+    webgpu = false;
+  }
   return {
-    webgpu: Boolean(nav.gpu),
+    webgpu,
     indexedDB: "indexedDB" in window,
     serviceWorker: "serviceWorker" in navigator,
     deviceMemory: nav.deviceMemory,
