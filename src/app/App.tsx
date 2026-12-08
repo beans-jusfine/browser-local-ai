@@ -73,7 +73,7 @@ export default function App() {
         setProgress(1);
         setProgressText("Model ready");
       } else if (data.type === "error") {
-        setEngineStatus("error");
+        if (!data.id) setEngineStatus("error");
         setError(data.message);
         setBusy(false);
       } else if (data.type === "token") {
@@ -92,6 +92,7 @@ export default function App() {
       }
     };
     worker.addEventListener("message", handleMessage);
+    worker.postMessage({ type: "load" });
     return () => worker.removeEventListener("message", handleMessage);
   }, [workerInstance]);
 
@@ -123,11 +124,9 @@ export default function App() {
       const worker = createAIWorker();
       workerRef.current = worker;
       setWorkerInstance(worker);
-      worker.postMessage({ type: "load" });
       setEngineStatus("loading");
       setProgressText("Preparing local model");
-    } else if (engineStatus === "idle") {
-      workerRef.current.postMessage({ type: "load" });
+    } else if (engineStatus === "idle" || engineStatus === "error") {
       setEngineStatus("loading");
     }
   }
