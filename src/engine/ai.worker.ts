@@ -24,7 +24,6 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
               self.postMessage({ type: "progress", progress: progress.progress, text: progress.text });
             },
           },
-          // Smaller KV cache allocation for low-memory Chromebooks.
           { context_window_size: 2048 },
         );
       })();
@@ -53,9 +52,21 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         enable_thinking: false,
         stream: true,
       });
+
+      // Qwen3 may still emit reasoning tags even when thinking is disabled.
+      // Buffer the short response and expose only text outside think blocks.
+      let rawOutput = "";
       for await (const chunk of result) {
-        const content = chunk.choices[0]?.delta?.content;
-        if (content) self.postMessage({ type: "token", id: request.id, conversationId: request.conversationId, content });
+        rawOutput += chunk.choices[0]?.delta?.content ?? "";
+      }
+      const visibleOutput = rawOutput
+        .replace(/<think>[\s\S]*?<\/think>/gi, "")
+        .replace(/<think>[\s\S]*$/i, "")
+        .replace(/<\/think>/gi, "")
+        .trim();
+
+      if (visibleOutput) {
+        self.postMessage({ type: "token", id: request.id, conversationId: request.conversationId, content: visibleOutput });
       }
       self.postMessage({ type: "complete", id: request.id, conversationId: request.conversationId });
     } catch (error) {
