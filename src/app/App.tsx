@@ -235,7 +235,7 @@ export default function App() {
                 <button className="primary-button" onClick={startModel} disabled={engineStatus === "loading" || engineStatus === "ready"}>
                   {engineStatus === "loading" ? <><span className="spinner" /> Loading model</> : engineStatus === "ready" ? <><Check size={16} /> Model ready</> : <><Zap size={16} /> Load local model</>}
                 </button>
-                <span className="model-caption">Qwen3 · 0.6B · 4-bit</span>
+                <span className="model-caption">SmolLM2 · 360M · 4-bit</span>
               </div>
               {engineStatus === "loading" && <div className="load-progress"><div><span style={{ width: `${Math.round(progress * 100)}%` }} /></div><small>{progressText} · {Math.round(progress * 100)}%</small></div>}
               <div className="feature-line"><span><ShieldCheck size={14} /> On-device</span><i /><span><Wifi size={14} /> Offline after download</span><i /><span><Cpu size={14} /> WebGPU</span></div>
