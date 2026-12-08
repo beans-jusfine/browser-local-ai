@@ -3,7 +3,7 @@ import { CreateMLCEngine } from "@mlc-ai/web-llm";
 const MODEL_ID = "Qwen3-0.6B-q4f16_1-MLC";
 type WorkerRequest =
   | { type: "load" }
-  | { type: "chat"; id: string; messages: Array<{ role: "user" | "assistant" | "system"; content: string }> };
+  | { type: "chat"; id: string; conversationId: string; messages: Array<{ role: "user" | "assistant" | "system"; content: string }> };
 
 let engine: Awaited<ReturnType<typeof CreateMLCEngine>> | null = null;
 let loading: Promise<void> | null = null;
@@ -48,9 +48,9 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       });
       for await (const chunk of result) {
         const content = chunk.choices[0]?.delta?.content;
-        if (content) self.postMessage({ type: "token", id: request.id, content });
+        if (content) self.postMessage({ type: "token", id: request.id, conversationId: request.conversationId, content });
       }
-      self.postMessage({ type: "complete", id: request.id });
+      self.postMessage({ type: "complete", id: request.id, conversationId: request.conversationId });
     } catch (error) {
       self.postMessage({ type: "error", id: request.id, message: error instanceof Error ? error.message : "Generation failed." });
     }
