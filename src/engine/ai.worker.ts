@@ -1,6 +1,6 @@
 import { CreateMLCEngine } from "@mlc-ai/web-llm";
 
-const MODEL_ID = "Qwen3-0.6B-q4f16_1-MLC";
+const MODEL_ID = "SmolLM2-360M-Instruct-q4f32_1-MLC";
 type WorkerRequest =
   | { type: "load" }
   | { type: "chat"; id: string; conversationId: string; messages: Array<{ role: "user" | "assistant" | "system"; content: string }> };
