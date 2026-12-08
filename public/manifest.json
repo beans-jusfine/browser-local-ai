@@ -1,0 +1,10 @@
+{
+  "name": "Browser Local AI",
+  "short_name": "Local AI",
+  "description": "A private AI assistant that runs locally in your browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f6f3",
+  "theme_color": "#f6f6f3",
+  "icons": []
+}
