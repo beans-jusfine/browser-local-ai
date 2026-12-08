@@ -27,6 +27,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [workerInstance, setWorkerInstance] = useState<Worker | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const active = conversations.find((item) => item.id === activeId);
@@ -60,8 +61,8 @@ export default function App() {
   }, [active?.messages.length, busy]);
 
   useEffect(() => {
-    if (!workerRef.current) return;
-    const worker = workerRef.current;
+    if (!workerInstance) return;
+    const worker = workerInstance;
     const handleMessage = (event: MessageEvent<EngineEvent>) => {
       const data = event.data;
       if (data.type === "progress") {
@@ -76,7 +77,7 @@ export default function App() {
         setError(data.message);
         setBusy(false);
       } else if (data.type === "token") {
-        setConversations((items) => items.map((conversation) => conversation.id !== activeId ? conversation : {
+        setConversations((items) => items.map((conversation) => conversation.id !== data.conversationId ? conversation : {
           ...conversation,
           messages: conversation.messages.map((message) => message.id === data.id ? { ...message, content: message.content + data.content } : message),
           updatedAt: Date.now(),
@@ -84,7 +85,7 @@ export default function App() {
       } else if (data.type === "complete") {
         setBusy(false);
         setConversations((items) => {
-          const updated = items.find((conversation) => conversation.id === activeId);
+          const updated = items.find((conversation) => conversation.id === data.conversationId);
           if (updated) void saveConversation(updated);
           return items;
         });
@@ -92,7 +93,7 @@ export default function App() {
     };
     worker.addEventListener("message", handleMessage);
     return () => worker.removeEventListener("message", handleMessage);
-  }, [activeId]);
+  }, [workerInstance]);
 
   const sorted = useMemo(() => [...conversations].sort((a, b) => b.updatedAt - a.updatedAt), [conversations]);
 
@@ -121,6 +122,7 @@ export default function App() {
     if (!workerRef.current) {
       const worker = createAIWorker();
       workerRef.current = worker;
+      setWorkerInstance(worker);
       worker.postMessage({ type: "load" });
       setEngineStatus("loading");
       setProgressText("Preparing local model");
@@ -162,6 +164,7 @@ export default function App() {
     workerRef.current?.postMessage({
       type: "chat",
       id: assistantMessage.id,
+      conversationId: active.id,
       messages: updated.messages.filter((message) => message.content).map(({ role, content: text }) => ({ role, content: text })),
     });
   }
